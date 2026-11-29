@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arpeggio — Demo Page</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --text: #182230;
+      --muted: #465569;
+      --accent: #214b80;
+      --rule: #dae2ec;
+      --surface: #f5f7fa;
+      --highlight: #edf4fb;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--text);
+      font: 1rem/1.65 var(--sans);
+    }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+
+    .page-wrap {
+      max-width: 73rem;
+      margin-inline: auto;
+      padding: clamp(2.25rem, 7vw, 5rem) clamp(1rem, 4vw, 2.5rem) 2rem;
+    }
+    .page-header {
+      text-align: center;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    h1 {
+      max-width: 53rem;
+      margin-inline: auto;
+      font: 600 clamp(2rem, 5vw, 3.4rem)/1.12 var(--serif);
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    h1 span { color: var(--accent); }
+    .subtitle {
+      margin-top: 0.65rem;
+      color: var(--muted);
+      font: 400 clamp(1.05rem, 2.4vw, 1.4rem)/1.4 var(--serif);
+    }
+    .section-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 1.25rem;
+      margin-top: 1.4rem;
+      font-size: 0.875rem;
+    }
+
+    h2 { font: 600 clamp(1.4rem, 3vw, 1.8rem)/1.2 var(--serif); }
+    .abstract {
+      max-width: 51rem;
+      margin: 2rem auto 1.9rem;
+    }
+    .abstract p {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .demo-section {
+      border-top: 1px solid var(--rule);
+      padding-top: 1.7rem;
+      margin-bottom: 2.7rem;
+      scroll-margin-top: 1rem;
+    }
+    .section-desc {
+      max-width: 51rem;
+      margin: 0.6rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .audio-table-wrap {
+      border: 1px solid var(--rule);
+      border-radius: 0.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+    thead th {
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 650;
+      text-align: center;
+      padding: 0.65rem 0.85rem;
+    }
+    thead th:first-child {
+      width: 31%;
+      text-align: left;
+      border-top-left-radius: 0.4rem;
+    }
+    thead th:last-child { border-top-right-radius: 0.4rem; }
+    tbody th, tbody td {
+      border-top: 1px solid var(--rule);
+      padding: 0.85rem;
+      vertical-align: middle;
+    }
+    .sample-id {
+      font-size: 0.87rem;
+      font-weight: 400;
+      text-align: left;
+      vertical-align: top;
+    }
+    .sample-num { font-weight: 650; }
+
+    .lang-tag, .tag {
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: 0.25rem;
+      font-size: 0.7rem;
+      line-height: 1.45;
+      padding: 0.1rem 0.35rem;
+    }
+    .lang-tag { margin-left: 0.4rem; font-weight: 600; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.4rem; }
+
+    .lyrics-toggle { margin-top: 0.45rem; }
+    .lyrics-toggle summary {
+      width: fit-content;
+      color: var(--accent);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .lyrics-toggle summary:hover { text-decoration: underline; }
+    .lyrics-body {
+      margin-top: 0.35rem;
+      padding: 0.55rem 0.75rem;
+      border-left: 2px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.78rem;
+      max-height: 13rem;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .lyr-section { display: block; font-weight: 650; }
+
+    .audio-cell { text-align: center; }
+    .col-arpeggio, .col-arpeggio-cell { background: var(--highlight); }
+    .col-arpeggio { color: var(--accent); }
+    tbody tr:last-child .col-arpeggio-cell { border-bottom-right-radius: 0.4rem; }
+    .audio-wrap { width: 100%; max-width: 17rem; margin-inline: auto; }
+    audio { display: block; width: 100%; height: 2.35rem; }
+    .audio-label { display: none; }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      padding-top: 1rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    @media (max-width: 49rem) {
+      table, tbody { display: block; }
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      tbody tr {
+        display: grid;
+        gap: 0.25rem;
+        padding: 0.75rem;
+      }
+      tbody tr + tr { border-top: 1px solid var(--rule); }
+      tbody th, tbody td { border: 0; }
+      .sample-id { padding: 0 0 0.45rem; }
+      .audio-cell {
+        display: grid;
+        grid-template-columns: minmax(5.6rem, 0.45fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0.4rem;
+        border-radius: 0.25rem;
+        text-align: left;
+      }
+      .audio-wrap { margin-inline: 0; }
+      .audio-label { display: block; font-size: 0.75rem; line-height: 1.25; }
+      .col-arpeggio-cell .audio-label { color: var(--accent); font-weight: 650; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="page-header">
+    <h1><span>Arpeggio</span>: Hierarchical Alignment for Autoregressive Audio Generation</h1>
+    <p class="subtitle">via Variational Policy Optimization</p>
+    <nav class="section-links" aria-label="Audio demos">
+      <a href="#heartmula">HeartMuLa-3B demos</a>
+      <a href="#yue">YuE demos</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="abstract" aria-labelledby="abstract-heading">
+      <h2 id="abstract-heading">Abstract</h2>
+      <p>Autoregressive (AR) models using hierarchical Residual Vector Quantization (RVQ) tokens are widely used for high-fidelity audio generation. While RL post-training is a natural next step to improve RVQ token prediction beyond maximum likelihood, existing audio RL methods suffer from three interrelated problems: they use learned preference rewards or coarse surrogates (e.g., WER) which lose the fine acoustic detail, they are prohibitively expensive in terms of rollout cost over long sequences and they treat the various RVQ layers as a single flat sequence which leads to cross-layer conflicts and ambiguous credit assignment. We propose Arpeggio, an RL post-training framework which aligns RVQ prediction with the waveform-level acoustic distribution via a hierarchical Evidence Lower Bound (ELBO) over acoustic role subsets. Arpeggio uses dense waveform-level acoustic rewards under GRPO to drive its reconstruction objective in order to achieve perceptual realism and fine acoustic detail, factorizes its posterior via perturbed subset-wise teacher forcing with exposure-bias regularization to eliminate the need for costly rollouts and isolates the reward evaluation per RVQ subset to resolve the cross-layer conflicts and allow for clear credit assignment. Across four Text-to-Song and Text-to-Speech backbones, Arpeggio achieves a 19.3% average reduction in FAD, improves mean SongEval from 3.64 to 4.01 (human preference &gt;59% over base song models) and consistently improves on both speech naturalness and speaker fidelity, all at 24% of the compute cost of free-running GRPO.</p>
+    </section>
+
+    <section class="demo-section" id="heartmula" aria-labelledby="heartmula-heading">
+      <h2 id="heartmula-heading">HeartMuLa-3B</h2>
+      <p class="section-desc">
+        HeartMuLa uses a Global-Local Transformer architecture over HeartCodec (8 RVQ codebooks, 48 kHz).
+        Arpeggio is applied to the residual subspace cb1–cb7, reducing FAD from 1.130 to <strong>0.859</strong> (−23.98%)
+        and achieving a <strong>59.7%</strong> human preference rate over the base model.
+        Samples span English and Mandarin Chinese prompts from the Muse dataset.
+      </p>
+      <div class="audio-table-wrap">
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Sample</th>
+              <th scope="col" role="columnheader">Base</th>
+              <th scope="col" role="columnheader">Free-Running GRPO</th>
+              <th class="col-arpeggio" scope="col" role="columnheader">Arpeggio</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <!-- English HM -->
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">2</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">Strings</span><span class="tag">meditation</span><span class="tag">Piano</span><span class="tag">acoustic guitar</span><span class="tag">reflection</span><span class="tag">warm</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>In the frozen North where the winter bites
+I hold a crimson seed through the endless nights
+It is hard as stone, preserved in the cold
+A memory of you that never grows old
+<span class="lyr-section">[Prechorus]</span>You are down South where the spring rain falls
+Gathering the harvest by the garden walls
+Two different worlds, but the color is the same
+<span class="lyr-section">[Chorus]</span>Red beans scattered across the miles
+One brings tears and the other brings smiles
+Yours are blooming in the warm embrace
+Mine are hidden in a secret place
+North and South, we plant the yearning deep
+Promises that we are sworn to keep
+<span class="lyr-section">[Outro]</span>One day the ice will finally melt away
+And bring the North to the South to stay
+Side by side, the red beans lay</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_hm2_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_hm2_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_hm2_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">9</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">workout</span><span class="tag">drum machine</span><span class="tag">pop</span><span class="tag">synthesizer</span><span class="tag">Youthful</span><span class="tag">Keyboard</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>Neon lights translate the static noise
+Heartbeat kicking like a brand new toy
+I leave the shadows in the dust behind
+Rewiring the chaos in my mind
+<span class="lyr-section">[Prechorus]</span>The frequency is rising high
+Burning up the midnight sky
+Nothing's gonna hold me down tonight
+<span class="lyr-section">[Chorus]</span>We are the sparks catching the flame
+Running on a dream that calls our name
+Oh, it's a vision in the ultraviolet glow
+Anything is possible, let the feeling flow
+Yeah, we're never letting go</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_hm9_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_hm9_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_hm9_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">12</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">Dating</span><span class="tag">Romantic</span><span class="tag">R&amp;B</span><span class="tag">synthesizer</span><span class="tag">drum machine</span><span class="tag">Keyboard</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>Table set for two, but the world fades out
+Silence speaks the words we don't say out loud
+Your fingers trace the rim of the glass so slow
+I'm caught in the current, letting the feelings flow
+<span class="lyr-section">[Prechorus]</span>It's not just the wine or the way that you smile
+It's the static electricity spanning every mile
+Closer now, the air is getting thin
+Tell me where to start, tell me where we begin
+<span class="lyr-section">[Chorus]</span>We're syncing up like a perfect beat
+In the heat of the night, swept off our feet
+No need for words when the rhythm is true
+Everything I want is right here with you
+<span class="lyr-section">[Outro]</span>Don't let the signal fade away
+Stay, baby, stay</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_hm12_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_hm12_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_hm12_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">26</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">powerful</span><span class="tag">faith</span><span class="tag">epic</span><span class="tag">gaming</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>I met you down where the streetlights fade
+Dressed in a suit that the shadows made
+You signed the line in a rusty red
+"Don't worry 'bout the cost," I said
+<span class="lyr-section">[Chorus]</span>They call me the devil, they call me the sin
+I'm the losing hand that lets you win
+Dance with the fire, play with the flame
+You know my face but you won't say my name
+I'm the reason you went insane
+<span class="lyr-section">[Outro]</span>See you in hell
+Ring the bell</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_hm26_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_hm26_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_hm26_lyra.mp3"></audio></div></td>
+            </tr>
+            <!-- Chinese HM -->
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">4</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">epic</span><span class="tag">struggle</span><span class="tag">Keyboard</span><span class="tag">drum machine</span><span class="tag">synthesizer</span><span class="tag">gaming</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>长着翅膀的透明猫咪
+在彩虹尾巴上滑滑梯
+它的胡须能织出梦境
+悄悄把糖果藏进云里
+<span class="lyr-section">[Chorus]</span>欢迎来到奇妙动物的乐园
+这里没有规则只有新鲜
+大象会飞，鱼儿在树尖
+每一秒都是魔法的瞬间
+<span class="lyr-section">[Bridge]</span>别眨眼，别怀疑，这一切真实存在
+只要你还保留着一份童心
+神奇的大门就会为你打开
+<span class="lyr-section">[Outro]</span>嘘，它们睡着了
+晚安，我的奇妙朋友</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_hm4_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_hm4_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_hm4_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">11</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">Sad</span><span class="tag">Regret</span><span class="tag">electric guitar</span><span class="tag">drums</span><span class="tag">Piano</span><span class="tag">emotional</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>街角的冷风还在吹散昨夜的尘埃
+我傻傻站在原地等待一个不可能的未来
+时钟转了一圈又一圈终于停摆
+仿佛在嘲笑我对你戒不掉的依赖
+<span class="lyr-section">[Chorus]</span>这结局太过苍白谁都没能幸免
+思念像一场海啸瞬间淹没了视线
+声嘶力竭的呐喊你根本听不见
+只有沉默在回应我迟到的抱歉
+如果能重来哪怕只是一瞬间
+绝不让你消失在我的世界
+<span class="lyr-section">[Outro]</span>原来爱是一场无法回头的流浪
+只剩下我一个人在原地绝望</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_hm11_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_hm11_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_hm11_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">15</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">Relaxing</span><span class="tag">pop</span><span class="tag">Piano</span><span class="tag">drums</span><span class="tag">warm</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>午后的光偷偷爬上了窗台
+白色的猫还在慵懒地发呆
+空气里尘埃在轻轻摇摆
+这一刻不需要任何对白
+<span class="lyr-section">[Chorus]</span>时间被调慢了节拍
+烦恼都暂时丢在门外
+像一颗糖果在心里化开
+最简单的也是最暖的存在
+<span class="lyr-section">[Outro]</span>就让这种暖一直都在</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_hm15_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_hm15_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_hm15_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">17</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">Ballad</span><span class="tag">Sad</span><span class="tag">soft</span><span class="tag">Piano</span><span class="tag">Strings</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>窗外的灯光把影子拉得好长
+对着空气练习这一场伪装
+那杯热茶早就凉透了半晌
+像我们之间还没说出的散场
+<span class="lyr-section">[Chorus]</span>能不能别把最后那句抱歉说完
+留一点只有我们才懂的遗憾
+像断了线的风筝飞向更蓝的彼岸
+我站在原地守着空荡的孤单
+这一首没写完的悲伤慢歌
+就让你带走一半
+<span class="lyr-section">[Outro]</span>余音渐停故事也该打烊
+祝你安好哪怕天各一方
+我一个人慢慢遗忘</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_hm17_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_hm17_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_hm17_lyra.mp3"></audio></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="demo-section" id="yue" aria-labelledby="yue-heading">
+      <h2 id="yue-heading">YuE (7B + 1B)</h2>
+      <p class="section-desc">
+        YuE adopts a two-stage pipeline with XCodec tokenization: Stage 1 predicts the primary codebook;
+        Stage 2 predicts the remainder as a flat token sequence. Arpeggio is applied independently to each stage,
+        reducing FAD from 4.631 to <strong>3.327</strong> (−28.2%) and lifting SongEval from 2.84 to <strong>3.47</strong>,
+        with a <strong>63.6%</strong> human preference rate over the base model.
+      </p>
+      <div class="audio-table-wrap">
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Sample</th>
+              <th scope="col" role="columnheader">Base</th>
+              <th scope="col" role="columnheader">Free-Running GRPO</th>
+              <th class="col-arpeggio" scope="col" role="columnheader">Arpeggio</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <!-- English YuE -->
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-6</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">soft</span><span class="tag">Strings</span><span class="tag">synthesizer</span><span class="tag">acoustic guitar</span><span class="tag">faith</span><span class="tag">Romantic</span><span class="tag">Piano</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>Staring at the ceiling fan again
+Counting all the ways I never win
+My phone is buzzing with the highlight reels
+Of everyone I used to know and how they feel
+<span class="lyr-section">[Chorus]</span>So write it on my forehead in permanent ink
+I'm a loser, baby, sinking in the sink
+No trophy on the shelf, no gold to display
+Just another zero in the light of day
+<span class="lyr-section">[Outro]</span>Yeah, just a zero
+No hero here
+Fade away</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_yue6_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_yue6_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_yue6_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-13</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">Walking</span><span class="tag">acoustic guitar</span><span class="tag">Strings</span><span class="tag">hope</span><span class="tag">hopeful</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>The static noise has finally died away
+I pull the curtains back to greet the day
+The dust motes dancing in the pale gold light
+I survived the long and heavy night
+<span class="lyr-section">[Chorus]</span>Everything is clear, the sky is wide
+There is no longer a place to hide
+But I don't want to run, I want to stand
+With the future resting in my open hand
+Just let the morning pour
+<span class="lyr-section">[Bridge]</span>The storm was just a teacher in disguise
+Wiping all the blurry sorrow from my eyes
+I'm starting over, clean and new
+<span class="lyr-section">[Outro]</span>Clear as glass
+Let the moment pass
+We are free at last</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_yue13_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_yue13_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_yue13_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-20</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">workout</span><span class="tag">drum machine</span><span class="tag">synthesizer</span><span class="tag">pop</span><span class="tag">self-discovery</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>Tiptoe walking on the creaky floor
+I left a bucket right above the door
+Waiting for the moment you walk in
+Let the absolute chaos begin
+<span class="lyr-section">[Chorus]</span>Hee hee hee hee, can you hear the sound?
+I'm the happiest trouble that you've ever found
+Hee hee hee hee, laughing in the dark
+Just a little bite, I promise not to bark
+<span class="lyr-section">[Outro]</span>Hee hee...
+Gotcha.</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_yue20_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_yue20_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_yue20_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-29</span><span class="lang-tag lang-en">EN</span>
+                <div class="tags"><span class="tag">wedding</span><span class="tag">Relationship</span><span class="tag">Piano</span><span class="tag">Strings</span><span class="tag">acoustic guitar</span><span class="tag">emotional</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>The bassline hits and the system starts to hum
+I'm moving to the rhythm of the drum
+Adrenaline is pumping through the wire
+Setting every single muscle on fire
+<span class="lyr-section">[Chorus]</span>I'm rewriting the code inside my veins
+Breaking through the invisible chains
+Sweat turns into diamonds on the skin
+This is where the new life begins
+Version two point zero, locking in</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/en_yue29_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/en_yue29_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/en_yue29_lyra.mp3"></audio></div></td>
+            </tr>
+            <!-- Chinese YuE -->
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-5</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">Keyboard</span><span class="tag">Romantic</span><span class="tag">soft</span><span class="tag">electric guitar</span><span class="tag">drum machine</span><span class="tag">R&amp;B</span><span class="tag">synthesizer</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>液压泵在血管里疯狂奔流
+漆黑的履带碾碎了荒丘
+百吨的钢铁巨兽苏醒以后
+这一片矿山谁敢不低头
+<span class="lyr-section">[Chorus]</span>一百吨的力量 撕裂地壳的伤
+铲斗挥舞在 蛮荒的战场
+不仅是重量 更是绝对的王
+在这片废墟之上 只有我最狂
+<span class="lyr-section">[Outro]</span>这就是重工业的信仰
+无可阻挡</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_yue5_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_yue5_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_yue5_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-6</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">acoustic guitar</span><span class="tag">Piano</span><span class="tag">faith</span><span class="tag">wedding</span><span class="tag">synthesizer</span><span class="tag">Romantic</span><span class="tag">Strings</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Chorus]</span>这一抹幽蓝是我们的记号
+像深海的浪潮在城市喧嚣
+蓝发小队集结 拒绝无聊
+只有我们才懂 这种骄傲
+<span class="lyr-section">[Verse]</span>霓虹灯下 影子被拉长
+冰冷的色调 却滚烫的心脏
+不需要伪装 也不必慌张
+在人群之中 散发独特光芒
+<span class="lyr-section">[Outro]</span>蔚蓝色的风暴
+永远的步调</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_yue6_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_yue6_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_yue6_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-16</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">electric guitar</span><span class="tag">drums</span><span class="tag">synthesizer</span><span class="tag">Strings</span><span class="tag">powerful</span><span class="tag">rock</span><span class="tag">epic</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>核心的温度攀升到了极限
+元素在尖叫扭曲了时间
+所有物质都在此刻连成了线
+等待着那一场壮烈的质变
+<span class="lyr-section">[Chorus]</span>炸裂吧向死而生的狂野
+冲击波撕碎了维度的边界
+让星尘飞散成新的世界
+这一刻我就是唯一的炽烈
+<span class="lyr-section">[Outro]</span>星河从此因为我而改写</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_yue16_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_yue16_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_yue16_lyra.mp3"></audio></div></td>
+            </tr>
+            <tr role="row">
+              <th class="sample-id" scope="row" role="rowheader"><span class="sample-num">YuE-17</span><span class="lang-tag lang-zh">ZH</span>
+                <div class="tags"><span class="tag">Ballad</span><span class="tag">Sad</span><span class="tag">soft</span><span class="tag">Piano</span><span class="tag">Strings</span></div>
+                <details class="lyrics-toggle"><summary>Lyrics</summary><div class="lyrics-body"><span class="lyr-section">[Verse]</span>窗外的灯光把影子拉得好长
+对着空气练习这一场伪装
+那杯热茶早就凉透了半晌
+像我们之间还没说出的散场
+<span class="lyr-section">[Chorus]</span>能不能别把最后那句抱歉说完
+留一点只有我们才懂的遗憾
+像断了线的风筝飞向更蓝的彼岸
+我站在原地守着空荡的孤单
+这一首没写完的悲伤慢歌
+就让你带走一半
+<span class="lyr-section">[Outro]</span>余音渐停故事也该打烊
+祝你安好哪怕天各一方
+我一个人慢慢遗忘</div></details>
+              </th>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Base</span><div class="audio-wrap"><audio aria-label="Base" controls preload="none" src="demo_mp3/zh_yue17_base.mp3"></audio></div></td>
+              <td class="audio-cell" role="cell"><span class="audio-label" aria-hidden="true">Free-Running GRPO</span><div class="audio-wrap"><audio aria-label="Free-Running GRPO" controls preload="none" src="demo_mp3/zh_yue17_fr.mp3"></audio></div></td>
+              <td class="audio-cell col-arpeggio-cell" role="cell"><span class="audio-label" aria-hidden="true">Arpeggio</span><div class="audio-wrap"><audio aria-label="Arpeggio" controls preload="none" src="demo_mp3/zh_yue17_lyra.mp3"></audio></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Arpeggio · Anonymous Submission</p>
+  </footer>
+
+</div>
+</body>
+</html>
